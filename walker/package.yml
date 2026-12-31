@@ -1,8 +1,9 @@
 name       : walker
 version    : 2.2.1
-release    : 6
+release    : 7
 source     :
     - https://github.com/abenz1267/walker/archive/refs/tags/v2.2.1.tar.gz : d49fbe9a29cdc098f2c3e54d5a37dbdf4b6989aa228f84c15732ba45c031ffff
+homepage   : https://github.com/abenz1267/walker
 license    : MIT
 component  : system.utils
 summary    : Multi-Purpose Launcher with a lot of features. Highly Customizable and fast.
