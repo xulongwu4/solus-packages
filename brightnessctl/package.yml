@@ -16,3 +16,4 @@ build      : |
     %make
 install    : |
     %make_install
+    %install_license LICENSE
