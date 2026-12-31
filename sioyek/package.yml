@@ -1,8 +1,9 @@
 name       : sioyek
 version    : 2.0.0
-release    : 10
+release    : 11
 source     :
       - git|https://github.com/ahrm/sioyek : 1e2f8037353724a83ccb10a697e28e295383e017
+homepage   : https://sioyek.info/
 license    : GPL-3.0-or-later
 component  : office.viewers
 summary    : A PDF viewer designed for reading research papers and technical books
