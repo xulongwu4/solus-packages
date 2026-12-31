@@ -2,7 +2,7 @@ name       : libime
 version    : 1.1.13
 release    : 2
 source     :
-    - git|https://github.com/fcitx/libime : 1.1.13
+    - git|https://github.com/fcitx/libime : aa3ed0070f878b7d912ba2e8c6478b87ab5d960d
 homepage   : https://github.com/fcitx/libime
 license    : LGPL-2.1-or-later
 component  : desktop.core
@@ -11,12 +11,9 @@ summary    : A library to support generic input method implementation
 description: |
     A library to support generic input method implementation
 builddeps  :
-    - pkgconfig(Fcitx5Core)
-#     - pkgconfig(opencc)
-#     - pkgconfig(Qt6Core)
-#     - pkgconfig(Qt6WebEngineWidgets)
+    - pkgconfig(Fcitx5Utils)
+    - pkgconfig(libzstd)
     - extra-cmake-modules
-#     - fcitx5-qt-devel
     - libboost-devel
 setup      : |
     %cmake_ninja
@@ -24,3 +21,4 @@ build      : |
     %ninja_build
 install    : |
     %ninja_install
+    %install_license LICENSES/*.txt
