@@ -1,8 +1,9 @@
 name       : brightnessctl
 version    : 0.5.1
-release    : 1
+release    : 2
 source     :
     - git|https://github.com/Hummer12007/brightnessctl.git : e70bc55cf053caa285695ac77507e009b5508ee3
+homepage   : https://github.com/Hummer12007/brightnessctl
 license    : MIT
 component  : system.utils
 summary    : A program to read and control device brightness
