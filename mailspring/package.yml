@@ -13,36 +13,29 @@ description: |
     Mailspring email client. The best email app for people and teams at work.
 networking : true
 builddeps  :
+    # The prebuilt Electron binary links to alsa, atspi-2, cairo, cups, gbm, gtk+-3.0, pango, and
+    # the x* libraries. They must be in the build root for ypkg to detect them as rundeps.
     - pkgconfig(alsa)
     - pkgconfig(atspi-2)
     - pkgconfig(cairo)
+    - pkgconfig(cups)
     - pkgconfig(gbm)
+    - pkgconfig(glib-2.0)
     - pkgconfig(gtk+-3.0)
+    - pkgconfig(icu-i18n)
+    - pkgconfig(libcares)
+    - pkgconfig(libctemplate)
+    - pkgconfig(libcurl)
+    - pkgconfig(liblzma)
+    - pkgconfig(libsasl2)
     - pkgconfig(pango)
+    - pkgconfig(tidy)
     - pkgconfig(xcomposite)
     - pkgconfig(xdamage)
     - pkgconfig(xfixes)
     - pkgconfig(xkbcommon)
     - pkgconfig(xrandr)
-    - autoconf
-    - automake
-    - c-ares-devel
-    - cmake
-    - ctemplate-devel
-    - cups-devel
-    - curl-devel
-    - cyrus-sasl-devel
-    - glib2-devel
-    - libicu-devel
-    - libtool
-    - libxml2-devel
-    - openssl-devel
-    - tidy-html5-devel
-    - util-linux-devel
-    - xz-devel
-    - zlib-devel
     - git
-    - make
     - nodejs
 rundeps    :
     - tidy-html5 # mailsync dlopen()s libtidy, so it is not detected automatically
