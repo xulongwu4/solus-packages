@@ -22,3 +22,4 @@ install    : |
 
     install -dm00755 $installdir/usr/lib/systemd/user
     install -Dm00644 misc/mpdris2-rs.service $installdir/usr/lib/systemd/user/mpdris-rs.service
+    %install_license COPYING
