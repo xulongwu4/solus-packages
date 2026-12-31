@@ -1,0 +1,219 @@
+River 0.5.2: tell drift which windows ask for attention
+
+An application asks with xdg-activation-v1 to activate one of its windows, for
+example Firefox after another program has opened a link in it. River drops that
+request, so drift cannot show which workspace needs attention. Pass it on with
+a small protocol of its own. It is separate from the protocols of River, so that
+it cannot collide with their later versions.
+
+When River tells window managers itself (see its pull request 1492), drift
+should use that, and this patch is not needed any more.
+
+Apply and build in the source of River 0.5.2, together with the other patches
+of this folder in any order:
+
+    patch -p1 < river-0.5.2-attention.patch
+    zig build -Dxwayland -Doptimize=ReleaseSafe --prefix ~/.local
+
+Only for this computer: an AI wrote it, and River does not accept such changes.
+
+diff --git a/build.zig b/build.zig
+index 7da51cd..a8c23cf 100644
+--- a/build.zig
++++ b/build.zig
+@@ -87,6 +87,7 @@ pub fn build(b: *Build) !void {
+     scanner.addCustomProtocol(b.path("protocol/river-xkb-bindings-v1.xml"));
+     scanner.addCustomProtocol(b.path("protocol/river-layer-shell-v1.xml"));
+     scanner.addCustomProtocol(b.path("protocol/river-touch-gestures-v1.xml"));
++    scanner.addCustomProtocol(b.path("protocol/drift-attention-v1.xml"));
+ 
+     scanner.addCustomProtocol(b.path("protocol/river-input-management-v1.xml"));
+     scanner.addCustomProtocol(b.path("protocol/river-libinput-config-v1.xml"));
+@@ -127,6 +128,7 @@ pub fn build(b: *Build) !void {
+     scanner.generate("river_xkb_bindings_v1", 3);
+     scanner.generate("river_layer_shell_v1", 1);
+     scanner.generate("river_touch_gestures_v1", 1);
++    scanner.generate("drift_attention_v1", 1);
+ 
+     scanner.generate("river_input_manager_v1", 2);
+     scanner.generate("river_libinput_config_v1", 2);
+diff --git a/protocol/drift-attention-v1.xml b/protocol/drift-attention-v1.xml
+new file mode 100644
+index 0000000..541ff09
+--- /dev/null
++++ b/protocol/drift-attention-v1.xml
+@@ -0,0 +1,45 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<protocol name="drift_attention_v1">
++  <copyright>
++    SPDX-FileCopyrightText: © 2026 Longwu Ou
++    SPDX-License-Identifier: MIT
++
++    Permission is hereby granted, free of charge, to any person obtaining a copy
++    of this software and associated documentation files (the "Software"), to
++    deal in the Software without restriction, including without limitation the
++    rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
++    sell copies of the Software, and to permit persons to whom the Software is
++    furnished to do so, subject to the following conditions:
++
++    The above copyright notice and this permission notice shall be included in
++    all copies or substantial portions of the Software.
++
++    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
++    IN THE SOFTWARE.
++  </copyright>
++
++  <interface name="drift_attention_v1" version="1">
++    <description summary="tells which windows ask for attention">
++      River 0.5 does not tell the window manager that an application has asked
++      with xdg-activation-v1 to activate one of its windows. A compositor which
++      offers this global does.
++    </description>
++
++    <request name="destroy" type="destructor">
++      <description summary="destroy the drift_attention_v1 object"/>
++    </request>
++
++    <event name="requested">
++      <description summary="an application asks for the activation of a window">
++        The identifier is the one of river_window_v1 and of
++        ext_foreign_toplevel_handle_v1.
++      </description>
++      <arg name="identifier" type="string"/>
++    </event>
++  </interface>
++</protocol>
+diff --git a/river/Attention.zig b/river/Attention.zig
+new file mode 100644
+index 0000000..51a319a
+--- /dev/null
++++ b/river/Attention.zig
+@@ -0,0 +1,61 @@
++// SPDX-FileCopyrightText: © 2026 Longwu Ou
++// SPDX-License-Identifier: GPL-3.0-only
++
++/// Tells the window manager which windows want to be activated.
++const Attention = @This();
++
++const std = @import("std");
++const wl = @import("wayland").server.wl;
++const drift = @import("wayland").server.drift;
++
++const server = &@import("main.zig").server;
++
++const Window = @import("Window.zig");
++
++const log = std.log.scoped(.wm);
++
++global: *wl.Global,
++objects: wl.list.Head(drift.AttentionV1, null),
++
++server_destroy: wl.Listener(*wl.Server) = .init(handleServerDestroy),
++
++pub fn init(attention: *Attention) !void {
++    attention.* = .{
++        .global = try wl.Global.create(server.wl_server, drift.AttentionV1, 1, *Attention, attention, bind),
++        .objects = undefined,
++    };
++    attention.objects.init();
++    server.wl_server.addDestroyListener(&attention.server_destroy);
++}
++
++fn handleServerDestroy(listener: *wl.Listener(*wl.Server), _: *wl.Server) void {
++    const attention: *Attention = @fieldParentPtr("server_destroy", listener);
++
++    attention.global.destroy();
++}
++
++pub fn request(attention: *Attention, window: *Window) void {
++    const handle = window.foreign_toplevel_handle orelse return;
++    var it = attention.objects.iterator(.forward);
++    while (it.next()) |object| object.sendRequested(handle.identifier);
++}
++
++fn bind(client: *wl.Client, attention: *Attention, version: u32, id: u32) void {
++    const object = drift.AttentionV1.create(client, version, id) catch {
++        client.postNoMemory();
++        log.err("out of memory", .{});
++        return;
++    };
++    object.setHandler(*Attention, handleRequest, handleDestroy, attention);
++    attention.objects.append(object);
++}
++
++fn handleRequest(object: *drift.AttentionV1, req: drift.AttentionV1.Request, _: *Attention) void {
++    switch (req) {
++        .destroy => object.destroy(),
++    }
++}
++
++fn handleDestroy(object: *drift.AttentionV1, _: *Attention) void {
++    object.getLink().remove();
++}
+diff --git a/river/Server.zig b/river/Server.zig
+index 1c08f2a..157351e 100644
+--- a/river/Server.zig
++++ b/river/Server.zig
+@@ -27,6 +27,7 @@ const SceneNodeData = @import("SceneNodeData.zig");
+ const Seat = @import("Seat.zig");
+ const TabletTool = @import("TabletTool.zig");
+ const TouchGestures = @import("TouchGestures.zig");
++const Attention = @import("Attention.zig");
+ const Window = @import("Window.zig");
+ const WindowManager = @import("WindowManager.zig");
+ const XdgDecoration = @import("XdgDecoration.zig");
+@@ -102,6 +103,7 @@ lock_manager: LockManager,
+ wm: WindowManager,
+ xkb_bindings: XkbBindings,
+ touch_gestures: TouchGestures,
++attention: Attention,
+ layer_shell: LayerShell,
+ 
+ xwayland: if (build_options.xwayland) ?*wlr.Xwayland else void = if (build_options.xwayland) null,
+@@ -198,6 +200,7 @@ pub fn init(server: *Server, runtime_xwayland: bool) !void {
+         .wm = undefined,
+         .xkb_bindings = undefined,
+         .touch_gestures = undefined,
++        .attention = undefined,
+         .layer_shell = undefined,
+     };
+ 
+@@ -236,6 +239,7 @@ pub fn init(server: *Server, runtime_xwayland: bool) !void {
+     try server.wm.init();
+     try server.xkb_bindings.init();
+     try server.touch_gestures.init();
++    try server.attention.init();
+     try server.layer_shell.init();
+     try server.scene.init();
+     try server.om.init();
+@@ -387,6 +391,7 @@ fn blocklist(server: *Server, global: *const wl.Global) bool {
+         global == server.layer_shell.wlr_shell.global or
+         global == server.xkb_bindings.global or
+         global == server.touch_gestures.global or
++        global == server.attention.global or
+         global == server.screencopy_manager.global or
+         global == server.image_copy_capture_manager.global or
+         global == server.output_image_capture_source_manager.global or
+@@ -512,12 +517,15 @@ fn handleNewXwaylandSurface(_: *wl.Listener(*wlr.XwaylandSurface), xsurface: *wl
+ }
+ 
+ fn handleRequestActivate(
+-    _: *wl.Listener(*wlr.XdgActivationV1.event.RequestActivate),
++    listener: *wl.Listener(*wlr.XdgActivationV1.event.RequestActivate),
+     event: *wlr.XdgActivationV1.event.RequestActivate,
+ ) void {
+     const node_data = SceneNodeData.fromSurface(event.surface) orelse return;
+     switch (node_data.data) {
+-        .window => {}, // TODO support xdg-activation with a rwm extension protocol
++        .window => |window| {
++            const server: *Server = @fieldParentPtr("request_activate", listener);
++            server.attention.request(window);
++        },
+         else => |tag| {
+             log.info("ignoring xdg-activation-v1 activate request of {s} surface", .{@tagName(tag)});
+         },

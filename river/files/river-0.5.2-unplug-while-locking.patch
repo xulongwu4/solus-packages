@@ -1,0 +1,59 @@
+River 0.5.2: do not wait for a monitor that is gone before the session is locked
+
+Before River tells the lock screen that the session is locked, it waits until
+every monitor has stopped to show the windows. It looks again only when a
+monitor has shown a new picture. If the last monitor it waits for is unplugged
+or turned off in that moment, nothing makes it look again: the lock screen is
+never told that the session is locked, and even the right password does not
+unlock it. This happens with every lock screen. Look again when a monitor is
+turned off or gone.
+
+Apply and build in the source of River 0.5.2, together with the other patches
+of this folder in any order:
+
+    patch -p1 < river-0.5.2-unplug-while-locking.patch
+    zig build -Dxwayland -Doptimize=ReleaseSafe --prefix ~/.local
+
+Only for this computer: an AI wrote it, and River does not accept such changes.
+
+diff --git a/river/LockManager.zig b/river/LockManager.zig
+--- a/river/LockManager.zig
++++ b/river/LockManager.zig
+@@ -175,6 +175,15 @@
+     }
+ }
+ 
++/// Called when an output is turned off or gone. No frame will be presented there any more,
++/// and it may have been the last output that kept us from sending the locked event.
++pub fn outputGone(manager: *LockManager) void {
++    switch (manager.state) {
++        .waiting_for_lock_surfaces, .waiting_for_blank => manager.maybeLock(),
++        .unlocked, .locked => {},
++    }
++}
++
+ fn sendLocked(manager: *LockManager) void {
+     log.info("session locked", .{});
+     // The lock client may have been destroyed, for example due to a protocol error.
+diff --git a/river/Output.zig b/river/Output.zig
+--- a/river/Output.zig
++++ b/river/Output.zig
+@@ -312,6 +312,7 @@
+     output.current.mode = .none;
+     output.scheduled.state = .destroying;
+ 
++    server.lock_manager.outputGone();
+     server.wm.dirtyWindowing();
+ }
+ 
+diff --git a/river/OutputManager.zig b/river/OutputManager.zig
+--- a/river/OutputManager.zig
++++ b/river/OutputManager.zig
+@@ -405,6 +405,7 @@
+             output.current = output.sent;
+         }
+     }
++    server.lock_manager.outputGone();
+ 
+     om.sendConfig() catch {
+         log.err("out of memory", .{});

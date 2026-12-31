@@ -1,0 +1,39 @@
+River 0.5.2: tell a window manager which starts while the screen is locked
+
+If no window manager is connected, for example because it has crashed, River
+notes that it has sent session_locked although nobody has received it. A window
+manager which starts after that is never told, so it believes that the screen is
+open, and its shortcuts work on the lock screen. Note it only if it was sent.
+
+Apply and build in the source of River 0.5.2:
+
+    patch -p1 < river-0.5.2-session-locked.patch
+    zig build -Dxwayland -Doptimize=ReleaseSafe --prefix ~/.local
+
+Only for this computer: an AI wrote it, and River does not accept such changes.
+
+diff --git a/river/WindowManager.zig b/river/WindowManager.zig
+index bf0c432..56fb5d9 100644
+--- a/river/WindowManager.zig
++++ b/river/WindowManager.zig
+@@ -309,16 +309,16 @@ fn manageStart(wm: *WindowManager) void {
+ 
+     log.debug("manage sequence start", .{});
+ 
+-    const session_locked = server.lock_manager.state == .locked;
+-    if (session_locked != wm.sent.session_locked) {
+-        if (wm.object) |wm_v1| {
++    if (wm.object) |wm_v1| {
++        const session_locked = server.lock_manager.state == .locked;
++        if (session_locked != wm.sent.session_locked) {
+             if (session_locked) {
+                 wm_v1.sendSessionLocked();
+             } else {
+                 wm_v1.sendSessionUnlocked();
+             }
++            wm.sent.session_locked = session_locked;
+         }
+-        wm.sent.session_locked = session_locked;
+     }
+ 
+     server.om.autoLayout();

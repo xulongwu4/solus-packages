@@ -1,0 +1,77 @@
+River 0.5.2: a drag or a pressed button must not outlive the lock
+
+If somebody drags something, for example a file or a selected text, while the
+session is locked, the drag keeps the keyboard focus on that window. River
+believes that the lock screen has the focus, but the keys go to the window, and
+so does the password. This happens with every lock screen. End the drag before
+the lock screen gets the focus, and refuse new ones while the session is locked.
+
+A mouse button that is held while the session is locked keeps the pointer focus
+on the window in the same way. The window then gets the movements of the mouse
+and keys such as Shift. Take the pointer focus away too.
+
+Apply and build in the source of River 0.5.2, together with the other patches
+of this folder in any order:
+
+    patch -p1 < river-0.5.2-drag-while-locking.patch
+    zig build -Dxwayland -Doptimize=ReleaseSafe --prefix ~/.local
+
+Only for this computer: an AI wrote it, and River does not accept such changes.
+
+diff --git a/river/LockManager.zig b/river/LockManager.zig
+--- a/river/LockManager.zig
++++ b/river/LockManager.zig
+@@ -99,6 +99,15 @@
+         {
+             var it = server.input_manager.seats.iterator(.forward);
+             while (it.next()) |seat| {
++                seat.cursor.leaveWindow();
++                // A drag keeps the keyboard focus where it is, and the keys would never
++                // reach the lock surface.
++                if (seat.wlr_seat.drag) |drag| {
++                    if (drag.source) |source| source.destroy();
++                }
++                seat.wlr_seat.keyboardEndGrab();
++                seat.wlr_seat.pointerEndGrab();
++                seat.wlr_seat.touchEndGrab();
+                 seat.focus(.none);
+             }
+         }
+diff --git a/river/Cursor.zig b/river/Cursor.zig
+--- a/river/Cursor.zig
++++ b/river/Cursor.zig
+@@ -326,6 +326,18 @@
+     cursor.seat.wlr_seat.pointerNotifyClearFocus();
+ }
+ 
++/// Take the pointer away from the window that has it, even if a button is still pressed there.
++pub fn leaveWindow(cursor: *Cursor) void {
++    switch (cursor.mode) {
++        .down, .drag => {
++            log.debug("entering cursor mode ignore", .{});
++            cursor.mode = .ignore;
++        },
++        .passthrough, .ignore, .op => {},
++    }
++    cursor.clearFocus();
++}
++
+ pub fn opStartPointer(cursor: *Cursor) void {
+     if (cursor.constraint) |constraint| {
+         if (constraint.state == .active) constraint.deactivate();
+diff --git a/river/Seat.zig b/river/Seat.zig
+--- a/river/Seat.zig
++++ b/river/Seat.zig
+@@ -1495,6 +1495,12 @@
+     // The start_drag request is ignored by wlroots if a drag is currently in progress.
+     assert(seat.drag == .none);
+ 
++    if (server.lock_manager.state != .unlocked) {
++        log.debug("ignoring request to start drag, the session is locked", .{});
++        if (event.drag.source) |source| source.destroy();
++        return;
++    }
++
+     if (seat.wlr_seat.validatePointerGrabSerial(event.origin, event.serial)) {
+         log.debug("starting pointer drag", .{});
+         seat.wlr_seat.startPointerDrag(event.drag, event.serial);

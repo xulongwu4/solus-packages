@@ -1,0 +1,36 @@
+River 0.5.2: set the mode again if a driver turned the output off during sleep
+
+nvidia-drm turns its outputs off when the computer sleeps and forgets their
+state. River is not told, so after waking it only sends new pictures, and the
+driver refuses each of them ("Atomic commit failed: Invalid argument"). The
+output stays black until something like a console switch sets it up again. If
+the driver refuses a picture, try once more with the mode.
+
+Apply and build in the source of River 0.5.2, together with the other patches
+of this folder in any order:
+
+    patch -p1 < river-0.5.2-modeset-after-sleep.patch
+    zig build -Dxwayland -Doptimize=ReleaseSafe --prefix ~/.local
+
+Only for this computer: an AI wrote it, and River does not accept such changes.
+
+diff --git a/river/Output.zig b/river/Output.zig
+index add7965..3e4aae3 100644
+--- a/river/Output.zig
++++ b/river/Output.zig
+@@ -512,7 +512,14 @@ fn renderAndCommit(output: *Output) !void {
+         }
+     }
+ 
+-    if (!wlr_output.commitState(&state)) return error.CommitFailed;
++    if (!wlr_output.commitState(&state)) {
++        // A driver may turn the output off during system sleep without telling us and then
++        // rejects every commit which does not set the mode again.
++        state.tearing_page_flip = false;
++        state.allow_reconfiguration = true;
++        if (!wlr_output.commitState(&state)) return error.CommitFailed;
++        log.info("commit without modeset failed for {s}, modeset succeeded", .{wlr_output.name});
++    }
+ 
+     switch (server.lock_manager.state) {
+         .unlocked => {

@@ -1,0 +1,170 @@
+River 0.5.2: do not send unchanged pictures to a monitor of the second GPU
+
+An app can ask to be told when it may draw the next picture, and then draw
+nothing. Each time this happens, wlroots asks River for a new picture of the
+whole monitor. On a monitor of the second GPU this is expensive, because every
+picture must be copied to that GPU: one such app keeps River at about 40% of a
+CPU core and the NVIDIA GPU awake.
+
+Skip the picture if nothing has changed, and answer the app with a timer at the
+rate of the monitor. An unchanged picture is still sent ten times a second, in
+case it is needed for a reason that River does not know. Nothing is skipped on
+the monitors of the main GPU, while the session is locked or being locked, and
+while the monitor is captured.
+
+Apply and build in the source of River 0.5.2. Apply this patch as the last one of
+this folder, because it changes the same place as the modeset-after-sleep patch:
+
+    patch -p1 < river-0.5.2-skip-unchanged-frames.patch
+    zig build -Dxwayland -Doptimize=ReleaseSafe --prefix ~/.local
+
+Only for this computer: an AI wrote it, and River does not accept such changes.
+
+--- a/river/Output.zig
++++ b/river/Output.zig
+@@ -181,6 +181,17 @@
+ frame: wl.Listener(*wlr.Output) = .init(handleFrame),
+ present: wl.Listener(*wlr.Output.event.Present) = .init(handlePresent),
+ 
++/// The last frame which was committed by renderAndCommit(), see canSkipFrame().
++last_frame: ?struct { msec: i64, cursor: ?HardwareCursor } = null,
++/// Takes the place of the output's own frame events while frames are skipped.
++skip_timer: *wl.EventSource,
++skip_timer_armed: bool = false,
++
++/// An unchanged frame is still committed this often.
++const max_skip_msec = 100;
++
++const HardwareCursor = struct { x: f64, y: f64, buffer: ?*wlr.Buffer };
++
+ pub fn create(wlr_output: *wlr.Output) !void {
+     const output = try util.gpa.create(Output);
+     errdefer util.gpa.destroy(output);
+@@ -198,6 +209,10 @@
+ 
+     if (!wlr_output.initRender(server.allocator, server.renderer)) return error.InitRenderFailed;
+ 
++    const event_loop = server.wl_server.getEventLoop();
++    const skip_timer = event_loop.addTimer(*Output, handleSkipTimer, output) catch return error.OutOfMemory;
++    errdefer skip_timer.remove();
++
+     const initial: State = .{
+         .state = .disabled_hard,
+         .x = 0,
+@@ -217,6 +232,7 @@
+         .current = initial,
+         .link = undefined,
+         .link_sent = undefined,
++        .skip_timer = skip_timer,
+     };
+     wlr_output.data = output;
+ 
+@@ -302,6 +318,7 @@
+     output.request_state.link.remove();
+     output.frame.link.remove();
+     output.present.link.remove();
++    output.skip_timer.remove();
+ 
+     wlr_output.data = null;
+ 
+@@ -482,13 +499,88 @@
+ fn handleFrame(listener: *wl.Listener(*wlr.Output), wlr_output: *wlr.Output) void {
+     const output: *Output = @fieldParentPtr("frame", listener);
+ 
+-    // TODO this should probably be retried on failure
+-    output.renderAndCommit() catch |err| switch (err) {
+-        error.CommitFailed => log.err("output commit failed for {s}", .{wlr_output.name}),
+-    };
++    const skip = output.canSkipFrame();
++    // The timer will send the next frame done events.
++    if (skip and output.skip_timer_armed) return;
++    output.disarmSkipTimer();
++
++    if (!skip or !output.armSkipTimer()) {
++        // TODO this should probably be retried on failure
++        output.renderAndCommit() catch |err| switch (err) {
++            error.CommitFailed => log.err("output commit failed for {s}", .{wlr_output.name}),
++        };
++    }
++
++    var now = util.timestamp();
++    output.scene_output.?.sendFrameDone(&now);
++}
++
++/// Clients which request frame callbacks without drawing anything make wlroots ask for a
++/// new frame each time. This is expensive for an output of a secondary GPU, as every frame
++/// must be copied to that GPU. Skip such frames if nothing that is visible has changed.
++fn canSkipFrame(output: *Output) bool {
++    const wlr_output = output.wlr_output.?;
++    const scene_output = output.scene_output.?;
++
++    if (!wlr_output.needs_frame) return false;
++    if (!wlr_output.backend.isDrm() or wlr_output.backend.drmGetParent() == null) return false;
++
++    // Never hold back a frame that the session lock may be waiting for.
++    if (server.lock_manager.state != .unlocked or output.lock_render_state != .unlocked) return false;
++    // Somebody is capturing the output.
++    if (wlr_output.attach_render_locks > 0) return false;
++
++    if (scene_output.private.pending_commit_damage.notEmpty()) return false;
++    if (scene_output.private.gamma_lut_changed) return false;
++
++    const last_frame = output.last_frame orelse return false;
++    if (monotonicMsec() - last_frame.msec >= max_skip_msec) return false;
++    // A hardware cursor does not cause damage.
++    return std.meta.eql(last_frame.cursor, output.hardwareCursor());
++}
++
++fn hardwareCursor(output: *Output) ?HardwareCursor {
++    const wlr_output = output.wlr_output.?;
++    const cursor = wlr_output.hardware_cursor orelse return null;
++    if (!cursor.enabled or !cursor.visible) return null;
++    return .{ .x = cursor.x, .y = cursor.y, .buffer = wlr_output.cursor_front_buffer };
++}
++
++/// Returns false if the timer cannot be armed.
++fn armSkipTimer(output: *Output) bool {
++    if (output.skip_timer_armed) return true;
++    const refresh = output.wlr_output.?.refresh;
++    const msec: c_int = if (refresh > 0) @divTrunc(1_000_000, refresh) else 16;
++    output.skip_timer.timerUpdate(@max(1, msec)) catch return false;
++    output.skip_timer_armed = true;
++    return true;
++}
++
++fn disarmSkipTimer(output: *Output) void {
++    if (!output.skip_timer_armed) return;
++    output.skip_timer_armed = false;
++    output.skip_timer.timerUpdate(0) catch log.err("error disarming timer", .{});
++}
++
++fn handleSkipTimer(output: *Output) c_int {
++    output.skip_timer_armed = false;
++
++    const wlr_output = output.wlr_output.?;
++    // A frame was committed elsewhere, or the output was turned off.
++    if (!wlr_output.needs_frame or !wlr_output.enabled) return 0;
+ 
+     var now = util.timestamp();
+     output.scene_output.?.sendFrameDone(&now);
++
++    // Continue until a frame is committed, even if no client commits again: the frame
++    // may be needed for a reason that canSkipFrame() does not know.
++    if (!output.canSkipFrame() or !output.armSkipTimer()) wlr_output.scheduleFrame();
++    return 0;
++}
++
++fn monotonicMsec() i64 {
++    const now = util.timestamp();
++    return @as(i64, now.sec) * std.time.ms_per_s + @divTrunc(now.nsec, std.time.ns_per_ms);
+ }
+ 
+ fn renderAndCommit(output: *Output) !void {
+@@ -521,6 +613,7 @@
+         if (!wlr_output.commitState(&state)) return error.CommitFailed;
+         log.info("commit without modeset failed for {s}, modeset succeeded", .{wlr_output.name});
+     }
++    output.last_frame = .{ .msec = monotonicMsec(), .cursor = output.hardwareCursor() };
+ 
+     switch (server.lock_manager.state) {
+         .unlocked => {
