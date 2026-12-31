@@ -33,3 +33,4 @@ install    : |
             %make_install CONFIGDIR=$installdir/usr/share/elephant/providers
         popd
     done
+    %install_license LICENSE
