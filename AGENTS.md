@@ -75,6 +75,12 @@ names. Sort each group in ASCII order (uppercase before lowercase).
 
 ## Writing `package.yml`
 
+- For examples, see the official recipes in
+  [`getsolus/packages`](https://github.com/getsolus/packages/tree/main/packages).
+  Paths look like `packages/s/swaync/package.yml`, and Python modules are in
+  `packages/py/`. The packages clone has the same files, but they can be out of
+  date. Find a package with the same build system. If an example conflicts with
+  this file, follow this file.
 - Mandatory keys: `name`, `version`, `release`, `source`, `homepage`,
   `license`, `component`, `summary`, `description`.
 - Use the upstream name for `name`. Prefix language modules, for example
