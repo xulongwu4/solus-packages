@@ -1,0 +1,53 @@
+#!/usr/bin/env sh
+
+get_host() {
+    VPNHOST=""
+    PORT=""
+    while IFS= read -r line || [ "$line" ]; do
+        case $line in
+            host*)
+                VPNHOST="$(echo $line | cut -d= -f2 | sed 's/ //g')"
+                ;;
+            port*)
+                PORT="$(echo $line | cut -d= -f2 | sed 's/ //g')"
+                ;;
+        esac
+    done <"$1"
+    [ -n "$VPNHOST" ] && [ -n "$PORT" ] && VPNHOST="$VPNHOST:$PORT"
+    echo "$VPNHOST"
+}
+
+connect() {
+    CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/openfortivpn/config
+    VPNHOST="$(get_host "$CONFIG")"
+    [ -z "$VPNHOST" ] && echo "VPN host is not defined!" 1>&2 && exit 1
+
+    # Exit if the browser has been closed manually
+    COOKIE=$(openfortivpn-webview "$VPNHOST" 2>/dev/null) || exit 0
+    if echo "$COOKIE" | pkexec /usr/share/fortisslvpn/fortisslvpn-cli connect "$CONFIG"; then
+        exec yad --notification --image=forticlient --menu="Disconnect $VPNHOST! sh -c \"$0 disconnect && kill $$\"" --command=menu --no-middle
+    fi
+}
+
+disconnect() {
+    pkexec /usr/share/fortisslvpn/fortisslvpn-cli disconnect
+}
+
+help() {
+    echo "Usage: $0 connect"
+    exit 1
+}
+
+[ "$#" -lt 1 ] && help
+
+case "$1" in
+    connect)
+        connect
+        ;;
+    disconnect)
+        disconnect
+        ;;
+    *)
+        help
+        ;;
+esac

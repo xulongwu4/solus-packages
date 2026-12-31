@@ -1,0 +1,32 @@
+name       : sioyek
+version    : 2.0.0
+release    : 10
+source     :
+      - git|https://github.com/ahrm/sioyek : 1e2f8037353724a83ccb10a697e28e295383e017
+license    : GPL-3.0-or-later
+component  : office.viewers
+summary    : A PDF viewer designed for reading research papers and technical books
+description: |
+    sioyek is a PDF viewer designed for reading research papers and technical books.
+clang      : yes
+builddeps  :
+    - pkgconfig(Qt63DCore)
+    - pkgconfig(Qt6Svg)
+    - pkgconfig(Qt6TextToSpeech)
+    - pkgconfig(freetype2)
+    - pkgconfig(glut)
+    - pkgconfig(harfbuzz)
+    - pkgconfig(glu)
+setup      : |
+    sed -i 's/\/etc\/sioyek/\/usr\/share\/sioyek/' pdf_viewer/main.cpp
+    sed -i 's/\/etc\/sioyek/\/share\/sioyek/' pdf_viewer_build_config.pro
+build      : |
+    pushd mupdf
+    %make USE_SYSTEM_FREETYPE=yes USE_SYSTEM_HARFBUZZ=yes USE_SYSTEM_GLUT=yes
+    popd
+
+    qmake6 QMAKE_CFLAGS_RELEASE="${CFLAGS}" QMAKE_CXXFLAGS_RELEASE="${CXXFLAGS}" QMAKE_LFLAGS="${LDFLAGS}" CONFIG+="linux_app_image" DEFINES+="LINUX_STANDARD_PATHS" pdf_viewer_build_config.pro -after LIBS+=-lfreetype
+    %make
+install    : |
+    %make_install PREFIX=%PREFIX% INSTALL_ROOT="%installroot%"
+    install -Dm00644 resources/sioyek.1 $installdir/usr/share/man/man1/sioyek.1

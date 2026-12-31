@@ -1,0 +1,28 @@
+name       : fcitx5-chinese-addons
+version    : 5.1.11
+release    : 1
+source     :
+    - https://github.com/fcitx/fcitx5-chinese-addons/archive/refs/tags/5.1.11.tar.gz : 134a78e8c31a91d57a80b909530493dced6b3c4853a3efac2f88a1d8270b2b7d
+homepage   : https://github.com/fcitx/fcitx5
+license    : LGPL-2.1-or-later
+networking : yes
+component  : desktop.core
+summary    : Chinese related addon for fcitx5
+description: |
+    Addons related to Chinese, including IME previous bundled inside fcitx4
+builddeps  :
+    - pkgconfig(libcurl)
+    - pkgconfig(opencc)
+    - pkgconfig(Fcitx5Core)
+    - pkgconfig(Qt6Core)
+    - pkgconfig(Qt6WebEngineWidgets)
+    - libboost-devel
+    - libime-devel
+    - extra-cmake-modules
+    - fcitx5-qt-devel
+setup      : |
+    %cmake_ninja
+build      : |
+    %ninja_build
+install    : |
+    %ninja_install

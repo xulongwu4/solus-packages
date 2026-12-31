@@ -1,0 +1,14 @@
+diff --git a/app/build/build.js b/app/build/build.js
+index cbb5fc5..8cd761c 100644
+--- a/app/build/build.js
++++ b/app/build/build.js
+@@ -477,8 +477,7 @@ async function main() {
+   if (platform === 'darwin') {
+     await createMacZip();
+   } else if (platform === 'linux') {
+-    await createDebInstaller();
+-    await createRpmInstaller();
++    return;
+   }
+   // win32: the electron-winstaller step is run separately by
+   // app/build/create-signed-windows-installer.js because of path issues.

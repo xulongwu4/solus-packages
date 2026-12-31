@@ -1,0 +1,25 @@
+name       : hyprpicker
+version    : 0.4.5
+release    : 2
+source     :
+    - https://github.com/hyprwm/hyprpicker/archive/refs/tags/v0.4.5.tar.gz : fe9611ec78524f9bbea0d39308da3d9c61cb20f6103179a269cad8013bb0c1f3
+homepage   : https://github.com/hyprwm/hyprpicker
+license    : BSD-3-Clause
+component  : desktop.hyprland
+summary    : A wlroots-compatible Wayland color picker that does not suck
+description: |
+    A wlroots-compatible Wayland color picker that does not suck
+builddeps  :
+    - pkgconfig(hyprutils)
+    - pkgconfig(hyprwayland-scanner)
+    - pkgconfig(libjpeg)
+    - pkgconfig(pango)
+    - pkgconfig(wayland-client)
+    - pkgconfig(wayland-protocols)
+    - pkgconfig(xkbcommon)
+setup      : |
+    %cmake_ninja
+build      : |
+    %ninja_build
+install    : |
+    %ninja_install

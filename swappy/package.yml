@@ -1,0 +1,21 @@
+name       : swappy
+version    : 1.5.1
+release    : 1
+source     :
+    - https://github.com/jtheoof/swappy/archive/refs/tags/v1.5.1.tar.gz : 266fac289d4b903d80d44746044bafe8a8b663c6032be696c651ad390bcb1850
+license    : MIT
+component  : multimedia.graphics
+summary    : A Wayland native snapshot editing tool, inspired by Snappy on macOS
+description: |
+    A Wayland native snapshot and editor tool, inspired by Snappy on macOS
+builddeps  :
+    - pkgconfig(cairo)
+    - pkgconfig(gtk+-3.0)
+    - pkgconfig(pango)
+    - scdoc
+setup      : |
+    %meson_configure
+build      : |
+    %ninja_build
+install    : |
+    %ninja_install

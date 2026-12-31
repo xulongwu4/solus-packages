@@ -1,0 +1,22 @@
+diff --git a/app/build/build.js b/app/build/build.js
+index cbb5fc5..6fe3de4 100644
+--- a/app/build/build.js
++++ b/app/build/build.js
+@@ -169,8 +169,7 @@ async function runUploadSourceMapsToSentry({ buildPath }) {
+   console.log('---> Uploading source maps to Sentry');
+ 
+   try {
+-    const commitHash = execSync('git rev-parse HEAD').toString().trim().substr(0, 8);
+-    const version = `${packageJSON.version}-${commitHash}`;
++    const version = `${packageJSON.version}`;
+     const cli = new SentryCli(null, {
+       authToken: SENTRY_AUTH_TOKEN,
+       org: SENTRY_ORG,
+@@ -340,7 +339,6 @@ function buildPackagerOptions() {
+     appBundleId: 'com.mailspring.mailspring',
+     afterCopy: [
+       runCopyPlatformSpecificResources,
+-      runWriteCommitHashIntoPackage,
+       runUpdateSandboxHelperPermissions,
+       runCopySymlinkedPackages,
+       runTranspilers,

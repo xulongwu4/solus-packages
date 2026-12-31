@@ -1,0 +1,34 @@
+name       : elephant
+version    : 2.1.0
+release    : 1
+source     :
+    - https://github.com/abenz1267/elephant/archive/refs/tags/v2.1.0.tar.gz : 247df3bbc0f75ab379efe6d4ab51fc4f32d666d35851f92da109a0b39ee7c48a
+license    : GPL-3.0-or-later
+component  : system.utils
+summary    : A powerful data provider service and backend for building custom application launchers and desktop utilities
+networking : yes
+description: |
+    A powerful data provider service and backend for building custom application launchers and desktop utilities
+builddeps  :
+    - golang
+setup      : |
+    sed -i "s|/etc/xdg/elephant/providers|/usr/share/elephant/providers|g" internal/providers/load.go
+build      : |
+    pushd cmd/elephant
+    go build -buildvcs=false -x -o elephant -trimpath
+    popd
+
+    for provider in bluetooth calc clipboard desktopapplications files menus providerlist runner symbols todo unicode websearch; do
+        pushd internal/providers/$provider
+            %make
+        popd
+    done
+install    : |
+    install -dm00755 $installdir/usr/bin
+    install -Dm00755 cmd/elephant/elephant $installdir/usr/bin/elephant
+
+    for provider in bluetooth calc clipboard desktopapplications files menus providerlist runner symbols todo unicode websearch; do
+        pushd internal/providers/$provider
+            %make_install CONFIGDIR=$installdir/usr/share/elephant/providers
+        popd
+    done

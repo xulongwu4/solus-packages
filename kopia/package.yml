@@ -1,0 +1,17 @@
+name       : kopia
+version    : 0.19.0
+release    : 1
+source     :
+    - https://github.com/kopia/kopia/archive/refs/tags/v0.19.0.tar.gz : 3f21c0091442745e2669bab8d48dc0b049eb2c38184f2902c7f12823836508fc
+license    : Apache-2.0
+component  : system.utils
+networking : yes
+summary    : Cross-platform backup tool with fast, incremental backups, client-side end-to-end encryption, compression and data deduplication.
+description: |
+    Kopia is a fast and secure open-source backup/restore tool that allows you to create encrypted snapshots of your data and save the snapshots to remote or cloud storage of your choice, to network-attached storage or server, or locally on your machine.
+builddeps  :
+    - golang
+install    : |
+    %make_install GOBIN=$workdir
+
+    install -Dm00755 $workdir/kopia $installdir/usr/bin/kopia

@@ -1,0 +1,36 @@
+name       : teams-for-linux
+version    : 2.33.0
+release    : 5
+source     :
+    - https://github.com/IsmaelMartinez/teams-for-linux/archive/refs/tags/v2.33.0.tar.gz : 9a632e43217998f50590b520e2cc094a1c14393bbe0de68c26f569e87537e320
+license    : GPL-3.0-or-later
+component  : network.im
+summary    : Unofficial Microsoft Teams for Linux client
+networking : yes
+description: |
+    Unofficial Microsoft Teams for Linux client
+builddeps  :
+    - pkgconfig(alsa)
+    - pkgconfig(cairo)
+    - pkgconfig(gbm)
+    - pkgconfig(gtk+-3.0)
+    - pkgconfig(libdrm)
+    - pkgconfig(pango)
+    - pkgconfig(x11)
+    - nodejs
+setup      : |
+    npm install
+build      : |
+    npx electron-builder build --x64 --linux dir
+install    : |
+    install -dm00755 $installdir/usr/share/teams-for-linux
+    cp -r $workdir/dist/linux-unpacked/* $installdir/usr/share/teams-for-linux/
+
+    install -dm00755 $installdir/usr/bin
+    ln -sv /usr/share/teams-for-linux/teams-for-linux $installdir/usr/bin/teams-for-linux
+
+    for size in 16 24 32 48 64 96 128 256 512 1024; do
+        install -Dm00644 $workdir/build/icons/${size}x${size}.png $installdir/usr/share/icons/hicolor/${size}x${size}/apps/teams-for-linux.png
+    done
+
+    install -Dm00644 $pkgfiles/teams-for-linux.desktop $installdir/usr/share/applications/teams-for-linux.desktop

@@ -1,0 +1,104 @@
+name       : mymailspring
+version    : 1.26.0
+release    : 59
+source     :
+    - https://github.com/Foundry376/Mailspring/archive/refs/tags/1.26.0.tar.gz : 1a763fbf7a0037f8babbfa7e6a423ff4df6aba1c60240ba20af2a493f7a82094
+    # The hash comes from the first 8 characters of the git sha for the mailsync submodule
+    - https://github.com/xulongwu4/Mailspring-Sync/archive/8e1f7d0f2ba2124054306f713db02ece70f2bd70.tar.gz : 658cd08aa6fe4bd40d7ffe0ed923f4ba12039eecd67cb4c634023e0f6db21980
+homepage   : https://getmailspring.com/
+license    : GPL-3.0-only
+component  : network.mail
+summary    : Mailspring email client
+description: |
+    Mailspring email client. The best email app for people and teams at work.
+networking : true
+builddeps  :
+    - pkgconfig(alsa)
+    - pkgconfig(atspi-2)
+    - pkgconfig(cairo)
+    - pkgconfig(gbm)
+    - pkgconfig(gtk+-3.0)
+    - pkgconfig(pango)
+    - pkgconfig(xcomposite)
+    - pkgconfig(xdamage)
+    - pkgconfig(xfixes)
+    - pkgconfig(xkbcommon)
+    - pkgconfig(xrandr)
+    - autoconf
+    - automake
+    - c-ares-devel
+    - cmake
+    - ctemplate-devel
+    - cups-devel
+    - curl-devel
+    - cyrus-sasl-devel
+    - glib2-devel
+    - libicu-devel
+    - libtool
+    - libxml2-devel
+    - openssl-devel
+    - tidy-html5-devel
+    - util-linux-devel
+    - xz-devel
+    - zlib-devel
+    - git
+    - make
+    - nodejs
+rundeps    :
+    - tidy-html5 # mailsync dlopen()s libtidy, so it is not detected automatically
+setup      : |
+    %patch -p1 -i $pkgfiles/0001-linux-don-t-build-a-deb-or-rpm-please.patch
+    %patch -p1 -i $pkgfiles/0002-do-not-check-git-history.patch
+    %patch -p1 -i $pkgfiles/0003-Don-t-download-mailsync-binaries.patch
+    %patch -p1 -i $pkgfiles/0004-Disable-update-notification.patch
+
+    tar -zxf $sources/8e1*.tar.gz
+    # The release tarball has an empty mailsync/ (submodule placeholder); mv would nest into it
+    rmdir mailsync
+    mv Mailspring-Sync-* mailsync
+
+    # node 24 fix: Inject an npm override for 'yauzl' to fix the extract-zip deadlock
+    node -e "const fs = require('fs'); ['package.json', 'app/package.json'].forEach(file => { if(fs.existsSync(file)) { const pkg = JSON.parse(fs.readFileSync(file)); pkg.overrides = pkg.overrides || {}; pkg.overrides.yauzl = '^3.3.2'; fs.writeFileSync(file, JSON.stringify(pkg, null, 2)); } });"
+
+    npm install
+build      : |
+    # Build mailsync (the C++ sync engine) from source. postinstall.js only downloads a
+    # prebuilt one when ./mailsync is absent, and upstream's build.sh needs sudo and dpkg.
+    pushd mailsync
+    etpan=$PWD/etpan-prefix
+    export CPATH=$etpan/include
+    pushd Vendor/libetpan
+    ./autogen.sh --prefix=$etpan --disable-shared
+    %make
+    make install
+    popd
+    mkdir -p Vendor/mailcore2/build
+    pushd Vendor/mailcore2/build
+    cmake .. -DCMAKE_PREFIX_PATH=$etpan
+    %make MailCore
+    popd
+    cmake . -DCMAKE_PREFIX_PATH=$etpan
+    %make
+    popd
+    # The app runs app.asar.unpacked/mailsync; links against system libsasl2, so no wrapper/SASL_PATH
+    install -m00755 mailsync/mailsync app/mailsync
+
+    npm run build -- --skip-installers
+install    : |
+    # Install the main application files
+    %install_dir $installdir/usr/share/mailspring
+    cp -a app/dist/mailspring-linux-x64/* $installdir/usr/share/mailspring/
+
+    # Create the executable symlink
+    %install_dir $installdir/usr/bin
+    ln -srv $installdir/usr/share/mailspring/mailspring $installdir/usr/bin/mailspring
+
+    # Install standard Linux desktop integration files
+    %install_file $pkgfiles/Mailspring.desktop $installdir/usr/share/applications/Mailspring.desktop
+    %install_file $pkgfiles/mailspring.metainfo.xml $installdir/usr/share/metainfo/mailspring.metainfo.xml
+
+    # Install the application icons
+    for i in 16 32 64 128 256 512; do
+        %install_file app/build/resources/linux/icons/${i}.png $installdir/usr/share/icons/hicolor/${i}x${i}/apps/mailspring.png
+    done
+    %install_license LICENSE.md

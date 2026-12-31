@@ -1,0 +1,23 @@
+name       : mpdris2-rs
+version    : 1.0.2
+release    : 2
+source     :
+    - https://github.com/szclsya/mpdris2-rs/archive/refs/tags/v1.0.2.tar.gz : 465d5662df14156eb9994d1fc88d51144b14bcf568f4f7cebd930a591bf7840b
+license    : GPL-3.0-or-later
+component  : multimedia.audio
+summary    : Exposing MPRIS V2.2 D-Bus interface for mpd
+description: |
+    A lightweight implementation of MPD to D-Bus bridge, which exposes MPD player and playlist information onto MPRIS2 interface so other programs can use this generic interface to retrieve MPD's playback state.
+networking : yes
+builddeps  :
+    - rust
+setup      : |
+    sed -i "s|/usr/local/bin|/usr/bin|g" misc/mpdris2-rs.service
+    %cargo_fetch
+build      : |
+    %cargo_build
+install    : |
+    %cargo_install
+
+    install -dm00755 $installdir/usr/lib/systemd/user
+    install -Dm00644 misc/mpdris2-rs.service $installdir/usr/lib/systemd/user/mpdris-rs.service

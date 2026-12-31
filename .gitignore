@@ -1,0 +1,9 @@
+*.eopkg
+*.tar.gz
+package.yml-*
+Makefile
+abi_libs
+abi_symbols
+abi_used_libs
+abi_used_symbols
+pspec_x86_64.xml

@@ -1,0 +1,17 @@
+name       : brightnessctl
+version    : 0.5.1
+release    : 1
+source     :
+    - git|https://github.com/Hummer12007/brightnessctl.git : e70bc55cf053caa285695ac77507e009b5508ee3
+license    : MIT
+component  : system.utils
+summary    : A program to read and control device brightness
+description: |
+    This program allows you read and control device brightness on Linux. It can also preserve current brightness before applying the operation (allowing for usecases like disabling backlight on lid close).
+setup      : |
+    %patch -p1 -i $pkgfiles/0001-Ignore-unknown-options.patch
+    %configure --enable-logind --disable-udev
+build      : |
+    %make
+install    : |
+    %make_install

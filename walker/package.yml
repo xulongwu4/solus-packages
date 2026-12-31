@@ -1,0 +1,30 @@
+name       : walker
+version    : 2.2.1
+release    : 6
+source     :
+    - https://github.com/abenz1267/walker/archive/refs/tags/v2.2.1.tar.gz : d49fbe9a29cdc098f2c3e54d5a37dbdf4b6989aa228f84c15732ba45c031ffff
+license    : MIT
+component  : system.utils
+summary    : Multi-Purpose Launcher with a lot of features. Highly Customizable and fast.
+networking : yes
+description: |
+    Multi-Purpose Launcher with a lot of features. Highly Customizable and fast.
+builddeps  :
+    - pkgconfig(gtk4-layer-shell-0)
+    - pkgconfig(poppler)
+    - pkgconfig(protobuf)
+    - rust
+rundeps    :
+    - elephant
+setup      : |
+    %cargo_fetch
+build      : |
+    %cargo_build
+install    : |
+    %cargo_install
+
+    install -dm00755 $installdir/usr/share/walker/themes/default
+    install -Dm00644 resources/config.toml $installdir/usr/share/walker/config.toml
+    for f in resources/themes/default/*; do
+        install -Dm00644 $f $installdir/usr/share/walker/themes/default
+    done

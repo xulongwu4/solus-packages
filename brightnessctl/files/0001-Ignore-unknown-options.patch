@@ -1,0 +1,25 @@
+From 2021f338aab3f8b362e9952e0ff81598feb4a82a Mon Sep 17 00:00:00 2001
+From: Longwu Ou <xulongwu4@gmail.com>
+Date: Wed, 22 Jan 2025 11:23:29 -0500
+Subject: [PATCH] Ignore unknow options
+
+---
+ configure | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/configure b/configure
+index fb23f63..5b9f987 100755
+--- a/configure
++++ b/configure
+@@ -60,8 +60,6 @@ for opt do
+ 		;;
+ 	*)
+ 		echo "Unknown option $opt" >&2
+-		help >&2
+-		exit 1
+ 		;;
+ 	esac
+ done
+-- 
+2.47.2
+

@@ -1,0 +1,127 @@
+diff --git a/src/ui/window.rs b/src/ui/window.rs
+index d4c83eb..76c78f3 100644
+--- a/src/ui/window.rs
++++ b/src/ui/window.rs
+@@ -430,6 +430,27 @@ fn setup_keyboard_handling(ui: &WindowData) {
+ 
+             let mut after: Option<AfterAction> = None;
+ 
++            // Check true global binds FIRST (highest priority)
++            if let Some(action) = get_bind(k, m) {
++                match action.action.as_str() {
++                    ACTION_CLOSE => quit(&app, true),
++                    ACTION_SELECT_NEXT => select_next(),
++                    ACTION_SELECT_PREVIOUS => select_previous(),
++                    ACTION_TOGGLE_EXACT => toggle_exact(),
++                    ACTION_RESUME_LAST_QUERY => resume_last_query(),
++                    action if action.starts_with(ACTION_QUICK_ACTIVATE) => {
++                        if let Some((_, after)) = action.split_once(":") {
++                            let i: u32 = after.parse().unwrap();
++                            quick_activate(&app, i)
++                        }
++                    }
++                    _ => (),
++                }
++
++                return true;
++            }
++
++            // Check provider global binds (second priority)
+             if !provider.is_empty()
+                 && let Some(action) = get_provider_global_bind(&provider, k, m)
+             {
+@@ -439,6 +460,7 @@ fn setup_keyboard_handling(ui: &WindowData) {
+ 
+             let mut response: Option<QueryResponse> = None;
+ 
++            // Check provider-specific binds (lowest priority)
+             if keybind_action.is_none()
+                 && let Some(r) = get_selected_query_response()
+             {
+@@ -459,29 +481,7 @@ fn setup_keyboard_handling(ui: &WindowData) {
+                 }
+             }
+ 
+-            if keybind_action.is_none()
+-                || (keybind_action.as_ref().unwrap().action == "menus:parent"
+-                    && !get_prefix_provider().is_empty())
+-            {
+-                if let Some(action) = get_bind(k, m) {
+-                    match action.action.as_str() {
+-                        ACTION_CLOSE => quit(&app, true),
+-                        ACTION_SELECT_NEXT => select_next(),
+-                        ACTION_SELECT_PREVIOUS => select_previous(),
+-                        ACTION_TOGGLE_EXACT => toggle_exact(),
+-                        ACTION_RESUME_LAST_QUERY => resume_last_query(),
+-                        action if action.starts_with(ACTION_QUICK_ACTIVATE) => {
+-                            if let Some((_, after)) = action.split_once(":") {
+-                                let i: u32 = after.parse().unwrap();
+-                                quick_activate(&app, i)
+-                            }
+-                        }
+-                        _ => (),
+-                    }
+-
+-                    return true;
+-                }
+-
++            if keybind_action.is_none() {
+                 return false;
+             }
+ 
+@@ -922,6 +922,39 @@ pub fn set_keybind_hint() {
+     });
+ }
+ 
++fn is_keybind_overridden_by_global(bind_str: &str) -> bool {
++    // Parse the keybind string to extract key and modifiers
++    let mut fields = bind_str.split_whitespace().peekable();
++
++    if fields.peek().is_none() {
++        return false;
++    }
++
++    let mut modifiers_list = Vec::new();
++    let mut key_opt: Option<gdk::Key> = None;
++
++    for field in fields {
++        if let Some(&modifier) = crate::keybinds::MODIFIERS.get(field) {
++            modifiers_list.push(modifier);
++            continue;
++        }
++
++        key_opt = gdk::Key::from_name(field.to_string());
++        break;
++    }
++
++    let Some(key) = key_opt else {
++        return false;
++    };
++
++    let modifier = modifiers_list
++        .iter()
++        .fold(gdk::ModifierType::empty(), |acc, &m| acc | m);
++
++    // Check if this keybind matches any global keybind
++    get_bind(key, modifier).is_some()
++}
++
+ pub fn generate_hints(p: &std::boxed::Box<dyn Provider>, actions: &[String], k: &gtk4::Box) {
+     let mut hints = p.get_keybind_hint(actions);
+ 
+@@ -929,6 +962,15 @@ pub fn generate_hints(p: &std::boxed::Box<dyn Provider>, actions: &[String], k:
+         hints.retain(|a| a.action != "menus:parent");
+     }
+ 
++    // Filter out hints whose keybinds are overridden by global keybinds
++    hints.retain(|hint| {
++        if let Some(bind_str) = &hint.bind {
++            !is_keybind_overridden_by_global(bind_str)
++        } else {
++            true
++        }
++    });
++
+     if get_config().debug {
+         println!(
+             "configured actions [{}]: {}",

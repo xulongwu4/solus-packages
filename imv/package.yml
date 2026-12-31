@@ -1,0 +1,31 @@
+name       : imv
+version    : 4.5.0
+release    : 6
+source     :
+    - https://git.sr.ht/~exec64/imv/archive/v4.5.0.tar.gz : 3b11991a86942d757830015033b1c3a3cc915be2f0c20fee7bc7493be560cbcb
+license    : MIT
+component  : multimedia.graphics
+summary    : X11/Wayland Image Viewer
+description: |
+    imv is a command line image viewer intended for use with tiling window managers.
+builddeps  :
+    - pkgconfig(cmocka)
+    - pkgconfig(glu)
+    - pkgconfig(inih)
+    - pkgconfig(libheif)
+    - pkgconfig(libjxl)
+    - pkgconfig(librsvg-2.0)
+    - pkgconfig(libtiff-4)
+    - pkgconfig(libturbojpeg)
+    - pkgconfig(pango)
+    - pkgconfig(wayland-client)
+    - pkgconfig(wayland-eglstream)
+    - pkgconfig(xkbcommon)
+    - asciidoc
+    - freeimage-devel
+setup      : |
+    %meson_configure
+build      : |
+    %ninja_build
+install    : |
+    %ninja_install
