@@ -1,8 +1,9 @@
 name       : teams-for-linux
 version    : 2.33.0
-release    : 5
+release    : 6
 source     :
     - https://github.com/IsmaelMartinez/teams-for-linux/archive/refs/tags/v2.33.0.tar.gz : 9a632e43217998f50590b520e2cc094a1c14393bbe0de68c26f569e87537e320
+homepage   : https://ismaelmartinez.github.io/teams-for-linux/
 license    : GPL-3.0-or-later
 component  : network.im
 summary    : Unofficial Microsoft Teams for Linux client
