@@ -1,6 +1,6 @@
 name       : hyprpicker
 version    : 0.4.5
-release    : 2
+release    : 3
 source     :
     - https://github.com/hyprwm/hyprpicker/archive/refs/tags/v0.4.5.tar.gz : fe9611ec78524f9bbea0d39308da3d9c61cb20f6103179a269cad8013bb0c1f3
 homepage   : https://github.com/hyprwm/hyprpicker
@@ -23,3 +23,4 @@ build      : |
     %ninja_build
 install    : |
     %ninja_install
+    %install_license LICENSE
