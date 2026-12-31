@@ -1,8 +1,9 @@
 name       : kopia
 version    : 0.19.0
-release    : 1
+release    : 2
 source     :
     - https://github.com/kopia/kopia/archive/refs/tags/v0.19.0.tar.gz : 3f21c0091442745e2669bab8d48dc0b049eb2c38184f2902c7f12823836508fc
+homepage   : https://kopia.io/
 license    : Apache-2.0
 component  : system.utils
 networking : yes
