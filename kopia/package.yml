@@ -16,3 +16,4 @@ install    : |
     %make_install GOBIN=$workdir
 
     install -Dm00755 $workdir/kopia $installdir/usr/bin/kopia
+    %install_license LICENSE
