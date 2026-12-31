@@ -25,3 +25,4 @@ install    : |
     pushd src
     %ninja_install
     popd
+    %install_license LICENSE
