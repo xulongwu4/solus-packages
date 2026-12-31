@@ -1,8 +1,9 @@
 name       : mpdris2-rs
 version    : 1.0.2
-release    : 2
+release    : 3
 source     :
     - https://github.com/szclsya/mpdris2-rs/archive/refs/tags/v1.0.2.tar.gz : 465d5662df14156eb9994d1fc88d51144b14bcf568f4f7cebd930a591bf7840b
+homepage   : https://github.com/szclsya/mpdris2-rs
 license    : GPL-3.0-or-later
 component  : multimedia.audio
 summary    : Exposing MPRIS V2.2 D-Bus interface for mpd
