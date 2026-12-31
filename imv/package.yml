@@ -1,8 +1,9 @@
 name       : imv
 version    : 4.5.0
-release    : 6
+release    : 7
 source     :
     - https://git.sr.ht/~exec64/imv/archive/v4.5.0.tar.gz : 3b11991a86942d757830015033b1c3a3cc915be2f0c20fee7bc7493be560cbcb
+homepage   : https://sr.ht/~exec64/imv/
 license    : MIT
 component  : multimedia.graphics
 summary    : X11/Wayland Image Viewer
