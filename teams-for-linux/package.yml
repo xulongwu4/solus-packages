@@ -35,3 +35,4 @@ install    : |
     done
 
     install -Dm00644 $pkgfiles/teams-for-linux.desktop $installdir/usr/share/applications/teams-for-linux.desktop
+    %install_license LICENSE.md
