@@ -15,9 +15,9 @@ builddeps  :
     - pkgconfig(Qt6Svg)
     - pkgconfig(Qt6TextToSpeech)
     - pkgconfig(freetype2)
+    - pkgconfig(glu)
     - pkgconfig(glut)
     - pkgconfig(harfbuzz)
-    - pkgconfig(glu)
 setup      : |
     sed -i 's/\/etc\/sioyek/\/usr\/share\/sioyek/' pdf_viewer/main.cpp
     sed -i 's/\/etc\/sioyek/\/share\/sioyek/' pdf_viewer_build_config.pro
@@ -31,3 +31,4 @@ build      : |
 install    : |
     %make_install PREFIX=%PREFIX% INSTALL_ROOT="%installroot%"
     install -Dm00644 resources/sioyek.1 $installdir/usr/share/man/man1/sioyek.1
+    %install_license LICENSE
