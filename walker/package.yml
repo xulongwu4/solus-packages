@@ -29,3 +29,4 @@ install    : |
     for f in resources/themes/default/*; do
         install -Dm00644 $f $installdir/usr/share/walker/themes/default
     done
+    %install_license LICENSE
