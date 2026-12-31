@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="font">
+  <id>com.jetbrains.sans</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>JetBrains Sans</name>
+  <developer id="com.jetbrains">
+    <name>JetBrains</name>
+  </developer>
+  <url type="homepage">https://www.jetbrains.com/company/brand/</url>
+  <summary>Sans-serif typeface used by JetBrains</summary>
+  <description>
+    <p>
+      JetBrains Sans is the sans-serif typeface that JetBrains uses on its
+      websites and in its products. It is a variable font with weights from Thin
+      to ExtraBold.
+    </p>
+  </description>
+  <provides>
+    <font>JetBrains Sans Regular</font>
+  </provides>
+</component>

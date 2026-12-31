@@ -1,0 +1,18 @@
+name       : font-jetbrains-sans-ttf
+version    : '1.309'
+release    : 1
+source     :
+    # The fragment renames the file, because solbuild and ypkg decode "%5B" differently.
+    - https://resources.jetbrains.com/storage/jetbrains-sans/google-fonts/v1.309/variable/JetBrainsSans%5Bwght%5D.ttf#JetBrainsSans-VF.ttf : 3ce0c2e6a3bc41f7ea79c17d5dc33b2cf9252ab89a0e0fd7f7bc90adb8231ab2
+extract    : no
+homepage   : https://www.jetbrains.com/company/brand/
+# "Copyright (c) 2020 by JetBrains. All rights reserved." Upstream has no license file.
+# Do not redistribute the built package.
+license    : Custom
+component  : desktop.font
+summary    : Sans-serif typeface used by JetBrains
+description: |
+    JetBrains Sans is the sans-serif typeface that JetBrains uses on its websites and in its products. This package contains the variable font, with weights from Thin (100) to ExtraBold (800).
+install    : |
+    install -Dm00644 $sources/JetBrainsSans-VF.ttf -t $installdir/usr/share/fonts/truetype/jetbrains-sans/
+    install -Dm00644 $pkgfiles/jetbrains-sans.metainfo.xml -t $installdir/usr/share/metainfo/
