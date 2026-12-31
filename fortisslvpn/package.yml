@@ -28,3 +28,4 @@ install    : |
     install -Dm00644 $pkgfiles/fortisslvpn.desktop $installdir/usr/share/applications/fortisslvpn.desktop
     install -Dm00755 $pkgfiles/fortisslvpn-cli $installdir/usr/share/fortisslvpn/fortisslvpn-cli
     install -Dm00644 $pkgfiles/org.fortisslvpn.policy $installdir/usr/share/polkit-1/actions/org.fortisslvpn.policy
+    %install_license LICENSE.txt
