@@ -1,0 +1,16 @@
+name       : font-figtree-otf
+version    : 2.0.3
+release    : 1
+source     :
+    # master branch, 15 commits after v2.0.3
+    - git|https://github.com/erikdkennedy/figtree : 032dfa7fe219ef3a02890d6d3add84eacc9aebfe
+homepage   : https://github.com/erikdkennedy/figtree
+license    : OFL-1.1
+component  : desktop.font
+summary    : A simple and friendly geometric sans serif font
+description: |
+    Figtree is a simple and friendly geometric sans serif font. It has seven weights from Light to Black, each with an italic.
+install    : |
+    install -Dm00644 fonts/otf/*.otf -t $installdir/usr/share/fonts/opentype/figtree/
+    install -Dm00644 $pkgfiles/figtree.metainfo.xml -t $installdir/usr/share/metainfo/
+    %install_license OFL.txt

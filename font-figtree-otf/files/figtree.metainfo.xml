@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="font">
+  <id>io.github.erikdkennedy.figtree</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>OFL-1.1</project_license>
+  <name>Figtree</name>
+  <developer id="io.github.erikdkennedy">
+    <name>Erik Kennedy</name>
+  </developer>
+  <url type="homepage">https://github.com/erikdkennedy/figtree</url>
+  <summary>A simple and friendly geometric sans serif font</summary>
+  <description>
+    <p>Figtree is a simple and friendly geometric sans serif font. It has seven weights from Light to Black, each with an italic.</p>
+  </description>
+  <provides>
+    <font>Figtree Light</font>
+    <font>Figtree Light Italic</font>
+    <font>Figtree Regular</font>
+    <font>Figtree Italic</font>
+    <font>Figtree Medium</font>
+    <font>Figtree Medium Italic</font>
+    <font>Figtree SemiBold</font>
+    <font>Figtree SemiBold Italic</font>
+    <font>Figtree Bold</font>
+    <font>Figtree Bold Italic</font>
+    <font>Figtree ExtraBold</font>
+    <font>Figtree ExtraBold Italic</font>
+    <font>Figtree Black</font>
+    <font>Figtree Black Italic</font>
+  </provides>
+</component>
