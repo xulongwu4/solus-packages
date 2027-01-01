@@ -1,0 +1,13 @@
+diff --git a/src/auth/pam.rs b/src/auth/pam.rs
+index 48d4204..3dcd591 100644
+--- a/src/auth/pam.rs
++++ b/src/auth/pam.rs
+@@ -347,7 +347,7 @@ fn pair() -> io::Result<(OwnedFd, OwnedFd)> {
+ fn usable_service(service: &str) -> &str {
+     let exists = |name: &str| {
+         !name.contains('/')
+-            && ["/etc/pam.d", "/usr/lib/pam.d"]
++            && ["/etc/pam.d", "/usr/share/defaults/etc/pam.d"]
+                 .iter()
+                 .any(|dir| Path::new(dir).join(name).exists())
+     };
