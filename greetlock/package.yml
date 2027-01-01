@@ -1,6 +1,6 @@
 name       : greetlock
 version    : 0.1.2
-release    : 1
+release    : 2
 source     :
     - https://github.com/nikarh/greetlock/archive/refs/tags/v0.1.2.tar.gz : 15176425541c43e6ec9cd6a9e2ea42955c6f5b6d52fd112b4c7b2a4e09e3165a
 homepage   : https://github.com/nikarh/greetlock
@@ -11,7 +11,7 @@ license    :
 component  : desktop
 summary    : Lock screen and greetd login screen for Wayland that look the same
 description: |
-    greetlock is a lock screen for Wayland and a login screen for greetd. Both use the same configuration file, so they look the same. It comes with several themes. The login screen draws straight on the displays or runs inside a compositor.
+    greetlock is a lock screen for Wayland and a login screen for greetd. Both use the same configuration file, so they look the same. It comes with several themes. The login screen draws straight on the displays or runs inside a compositor. This package makes greetlock the login screen of greetd, unless there is a configuration in /etc/greetd.
 networking : yes
 builddeps  :
     - pkgconfig(fontconfig)
@@ -23,6 +23,7 @@ checkdeps  :
     # The tests draw text
     - dejavu-fonts-ttf
 rundeps    :
+    - greetd
     # Opened with dlopen(): libEGL and libgbm
     - libglvnd
     - mesalib
@@ -44,6 +45,8 @@ install    : |
     install -Dm00644 dist/greetlock.tmpfiles $installdir/usr/lib/tmpfiles.d/greetlock.conf
     install -Dm00644 dist/greetlock-standby.service -t $installdir/usr/lib/systemd/user/
     install -Dm00644 dist/greetlock-{greeter@.service,handover.socket,handover@.service} -t $installdir/usr/lib/systemd/system/
+    # greetd reads this before its own config.toml in the same folder
+    install -Dm00644 $pkgfiles/greetd.conf -t $installdir/usr/share/defaults/greetd/
     # usysconf disables units without a preset when packages are updated
     install -Dm00644 $pkgfiles/greetlock.preset $installdir/usr/lib/systemd/system-preset/60-greetlock.preset
     %install_license LICENSE-*
