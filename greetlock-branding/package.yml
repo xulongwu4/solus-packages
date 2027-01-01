@@ -1,0 +1,37 @@
+name       : greetlock-branding
+version    : 1.0.0
+release    : 1
+source     :
+    # Wallpaper
+    - https://github.com/getsolus/artwork/releases/download/32.0/artwork-32.tar.xz : 3df549f9420c786ce5194eaba3562e897dc5346529f28832c9ca72519ea417e2
+    # Icons
+    - https://github.com/linuxmint/slick-greeter/archive/refs/tags/2.2.13.tar.gz#slick-greeter-2.2.13.tar.gz : 31bf223c7b5a3e61e9b6a700f1052f69101fe02ee16e165c03f308606bbea379
+homepage   : https://github.com/xulongwu4/solus-packages
+license    :
+    - CC-BY-4.0 # wallpaper
+    - GPL-3.0-only # icons and badges of slick-greeter
+    - GPL-3.0-or-later # badge of drift
+component  : desktop
+summary    : Login screen configuration for greetlock
+description: |
+    A configuration for greetlock that makes its login screen look like slick-greeter on Solus. It includes the wallpaper, the icons, and two small fonts for the session badges and the text cursor.
+builddeps  :
+    # librsvg, which imagemagick uses, needs it but does not pull it in
+    - gdk-pixbuf
+    - imagemagick
+rundeps    :
+    - font-figtree-otf
+    - greetlock
+setup      : |
+    tar -xf $sources/slick-greeter-2.2.13.tar.gz
+build      : |
+    # greetlock reads no SVG files. The icons are shown at 16 pixels.
+    for icon in a11y keyboard shutdown; do
+        magick -background none -density 384 slick-greeter-2.2.13/data/$icon.svg -extent 64x64 -strip PNG32:$icon.png
+    done
+install    : |
+    install -Dm00644 $pkgfiles/config.toml a11y.png keyboard.png shutdown.png -t $installdir/usr/share/greetlock-branding/
+    install -Dm00644 backgrounds/vents-du-sud.jpg $installdir/usr/share/greetlock-branding/wallpaper.jpg
+    # Made by the make-*.py files next to them
+    install -Dm00644 $pkgfiles/slick-{badges,caret}.ttf -t $installdir/usr/share/fonts/truetype/greetlock-branding/
+    %install_license Attribution slick-greeter-2.2.13/COPYING

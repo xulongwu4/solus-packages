@@ -1,0 +1,182 @@
+# slick-greeter look (Solus: Pocillo-dark, Figtree instead of Noto Sans, vents-du-sud)
+
+[general]
+font = "Figtree"
+hide_cursor = false
+# Keep the error on the screen (10 minutes) until somebody types
+fail_timeout = 600000
+# One unit = one pixel, as in slick-greeter at 96 dpi. Check the names with: greetlock displays
+scale = { "PD2705Q" = 1.0, "GW2485TC" = 1.0, "CMN" = 1.0 }
+
+[[background]]
+path = "/usr/share/greetlock-branding/wallpaper.jpg"
+color = "#000000"
+
+# ---- Top bar ----
+[[shape]]
+at = { anchor = "top", y = 0 }
+width = "100%"
+height = 24
+color = "#1a1a1a99"
+
+[[label]]
+text = "solus"
+at = { anchor = "top-left", x = 8, y = 3 }
+size = 14.2
+weight = 500
+color = "#ffffff"
+
+[[image]]
+path = "/usr/share/greetlock-branding/a11y.png"
+at = { anchor = "top-right", x = 144, y = 4 }
+size = 16
+border = 0
+radius = 0
+
+[[image]]
+path = "/usr/share/greetlock-branding/keyboard.png"
+at = { anchor = "top-right", x = 112, y = 4 }
+size = 16
+border = 0
+radius = 0
+
+[[label]]
+text = "us"
+at = { anchor = "top-right", x = 92, y = 3 }
+size = 14.2
+weight = 500
+color = "#ffffff"
+
+[[label]]
+text = "{time:%H:%M}"
+at = { anchor = "top-right", x = 40, y = 3 }
+size = 14.2
+weight = 500
+color = "#ffffff"
+
+[[image]]
+path = "/usr/share/greetlock-branding/shutdown.png"
+at = { anchor = "top-right", x = 8, y = 4 }
+size = 16
+border = 0
+radius = 0
+on_click = "power-off"
+
+# ---- Login box ----
+[[shape]]
+at = { anchor = "left", x = 84, y = -20 }
+width = 352
+height = 112
+radius = 10
+border = 1
+color = "#1e1e1eec"
+border_color = "#484847"
+
+[[label]]
+text = "{name}"
+at = { anchor = "left", x = 98, y = -52 }
+size = 18.5
+weight = 500
+color = "#ffffff"
+
+# The badge of the selected session: slick-badges.ttf has a picture for each name
+[[label]]
+text = "{session}"
+font = "Slick Badges"
+at = { anchor = "left", x = 392, y = -50 }
+size = 22
+color = "#ffffff"
+on_click = "next-session"
+
+[[label]]
+text = "{error:Invalid password, please try again}"
+at = { anchor = "left", x = 96, y = -20 }
+size = 14.2
+weight = 700
+color = "#ffd64d"
+
+[[shape]]
+at = { anchor = "left", x = 96, y = 10 }
+width = 328
+height = 36
+radius = 4
+color = "#bcbdbf12"
+
+# Only the thin cursor: it is as large as the "0" of its font, and slick-caret.ttf has one of 2 x 26.
+# For each typed character it moves by a space of that font, 11 pixels, like the dots of the field below.
+[[input]]
+mode = "greeter"
+at = { anchor = "left", x = 93, y = 10 }
+width = 307
+height = 36
+radius = 4
+border = 0
+color = "#00000000"
+border_color = "#00000000"
+check_color = "#00000000"
+fail_color = "#00000000"
+caps_color = "#00000000"
+text_color = "#8caaee"
+font = "Slick Caret"
+font_size = 20.8
+align = "left"
+placeholder = ""
+prompt_text = ""
+fail_text = ""
+switch_text = ""
+cursor = true
+dot = " "
+shake = 0
+
+[[input]]
+mode = "greeter"
+at = { anchor = "left", x = 94, y = 10 }
+width = 330
+height = 36
+radius = 4
+border = 0
+color = "#00000000"
+border_color = "#00000000"
+check_color = "#00000000"
+fail_color = "#00000000"
+caps_color = "#00000000"
+text_color = "#bcbdbf"
+font_size = 17.3
+align = "left"
+placeholder = ""
+prompt_text = ""
+fail_text = ""
+caps_icon = true
+dot_spacing = 0.375
+shake = 0
+
+# Only the text of the empty field, which is darker than the dots
+[[input]]
+mode = "greeter"
+at = { anchor = "left", x = 94, y = 10 }
+width = 330
+height = 36
+radius = 4
+border = 0
+color = "#00000000"
+border_color = "#00000000"
+check_color = "#00000000"
+fail_color = "#00000000"
+caps_color = "#00000000"
+text_color = "#bcbdbfae"
+font_size = 18.5
+weight = 500
+align = "left"
+placeholder = "Password"
+# What PAM says, such as how long the account is locked
+fail_text = '{info|"Password"}'
+check_text = ""
+switch_text = ""
+dot = " "
+shake = 0
+
+[[shape]]
+at = { anchor = "left", x = 96, y = 27 }
+width = 328
+height = 1
+color = "#bcbdbf4b"
