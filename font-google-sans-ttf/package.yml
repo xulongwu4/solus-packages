@@ -1,0 +1,17 @@
+name       : font-google-sans-ttf
+version    : '14.000'
+release    : 1
+source     :
+    - https://github.com/googlefonts/googlesans/releases/download/v14.000/GoogleSans-v14.000.zip : d338f0e74f5eabead86a85b87edf4cc50cd6561196dbe173d1db4139e95b3ca7
+    # The release has no license file, and OFL.txt in its repository names Google Sans Flex in the copyright line.
+    - https://raw.githubusercontent.com/google/fonts/fc0842ce25d003e57a2fc72cd4c4a6af6175a2cc/ofl/googlesans/OFL.txt : 2b75ef20f13d83a7514aee452c4782c20cdc9ff2dee17600f44d37a06d4fb958
+homepage   : https://github.com/googlefonts/googlesans
+license    : OFL-1.1
+component  : desktop.font
+summary    : Geometric sans-serif typeface used by Google
+description: |
+    Google Sans is the geometric sans-serif typeface that Google uses for its brand and products. This package contains the static fonts of the Google Sans and Google Sans Text families, in Regular, Medium, and Bold, each with an italic. Google Sans Text is the design for small text sizes.
+install    : |
+    install -Dm00644 GoogleSans/static/*.ttf -t $installdir/usr/share/fonts/truetype/google-sans/
+    install -Dm00644 $pkgfiles/google-sans.metainfo.xml -t $installdir/usr/share/metainfo/
+    %install_license $sources/OFL.txt

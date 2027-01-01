@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="font">
+  <id>com.google.googlesans</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>OFL-1.1</project_license>
+  <name>Google Sans</name>
+  <developer id="com.google">
+    <name>Google</name>
+  </developer>
+  <url type="homepage">https://github.com/googlefonts/googlesans</url>
+  <summary>Geometric sans-serif typeface used by Google</summary>
+  <description>
+    <p>
+      Google Sans is the geometric sans-serif typeface that Google uses for its
+      brand and products. It comes in Regular, Medium, and Bold, each with an
+      italic. The Google Sans Text family is the design for small text sizes.
+    </p>
+  </description>
+  <provides>
+    <font>Google Sans Regular</font>
+    <font>Google Sans Italic</font>
+    <font>Google Sans Medium</font>
+    <font>Google Sans Medium Italic</font>
+    <font>Google Sans Bold</font>
+    <font>Google Sans Bold Italic</font>
+    <font>Google Sans Text Regular</font>
+    <font>Google Sans Text Italic</font>
+    <font>Google Sans Text Medium</font>
+    <font>Google Sans Text Medium Italic</font>
+    <font>Google Sans Text Bold</font>
+    <font>Google Sans Text Bold Italic</font>
+  </provides>
+</component>
