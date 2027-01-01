@@ -1,0 +1,48 @@
+name       : drift
+version    : 0.1.0
+release    : 1
+source     :
+    # Upstream has no release tags
+    - git|https://github.com/xulongwu4/drift.git : 1560ab2147053fccfe08a9a6678167977504a45d
+homepage   : https://github.com/xulongwu4/drift
+license    :
+    - GPL-3.0-or-later
+    - HPND-sell-variant # wlr protocol files
+    - ISC # src/waylock
+    - MIT # protocol files
+component  : desktop
+summary    : Floating, keyboard driven window manager for the River compositor
+description: |
+    drift is a floating, keyboard driven window manager for Wayland. It runs on the River compositor, which does the rendering and input handling. One configuration file describes the session: keys, rules, monitors, input devices, environment, and autostart. It includes a lock screen, a window switcher, an overview, and a workspace plugin for Waybar.
+networking : yes
+builddeps  :
+    - pkgconfig(gtk+-3.0)
+    - pkgconfig(pangocairo)
+    - pkgconfig(wayland-client)
+    - pkgconfig(wayland-protocols)
+    - pkgconfig(xkbcommon)
+    - zig
+rundeps    :
+    # drift opens these two with dlopen() for JPEG images and SVG icons
+    - libjpeg-turbo
+    - librsvg
+    # "drift session" starts River
+    - river
+    # Screen sharing, "drift pick" is a chooser for it
+    - xdg-desktop-portal-wlr
+environment: |
+    export ZIG_GLOBAL_CACHE_DIR=$workdir/zig-cache
+install    : |
+    # Zig builds and installs in one step. "waybar" is the plugin.
+    DESTDIR=$installdir zig build %JOBS% \
+        --prefix %PREFIX% \
+        --prefix-lib-dir %libdir%/drift \
+        -Dcpu=baseline \
+        -Doptimize=ReleaseSafe \
+        install waybar
+    sed -i 's#@HOME@/.local/bin#/usr/bin#' drift.desktop
+    install -Dm00644 drift.desktop -t $installdir/usr/share/wayland-sessions/
+    %install_license LICENSE
+    install -Dm00644 src/waylock/LICENSE $installdir/usr/share/licenses/drift/LICENSE.waylock
+check      : |
+    zig build test test-waybar %JOBS% -Dcpu=baseline
