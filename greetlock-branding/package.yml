@@ -1,6 +1,6 @@
 name       : greetlock-branding
 version    : 1.0.0
-release    : 1
+release    : 2
 source     :
     # Wallpaper
     - https://github.com/getsolus/artwork/releases/download/32.0/artwork-32.tar.xz : 3df549f9420c786ce5194eaba3562e897dc5346529f28832c9ca72519ea417e2
@@ -14,13 +14,14 @@ license    :
 component  : desktop
 summary    : Login screen configuration for greetlock
 description: |
-    A configuration for greetlock that makes its login screen look like slick-greeter on Solus. It includes the wallpaper, the icons, and two small fonts for the session badges and the text cursor.
+    A configuration for greetlock that makes its login screen look like slick-greeter on Solus. It includes the wallpaper, the icons, and two small fonts for the session badges and the text cursor. It also makes greetlock the login screen of greetd, unless there is a configuration in /etc/greetd.
 builddeps  :
     # librsvg, which imagemagick uses, needs it but does not pull it in
     - gdk-pixbuf
     - imagemagick
 rundeps    :
     - font-figtree-otf
+    - greetd
     - greetlock
 setup      : |
     tar -xf $sources/slick-greeter-2.2.13.tar.gz
@@ -32,6 +33,8 @@ build      : |
 install    : |
     install -Dm00644 $pkgfiles/config.toml a11y.png keyboard.png shutdown.png -t $installdir/usr/share/greetlock-branding/
     install -Dm00644 backgrounds/vents-du-sud.jpg $installdir/usr/share/greetlock-branding/wallpaper.jpg
+    # greetd reads this before its own config.toml in the same folder
+    install -Dm00644 $pkgfiles/greetd.conf -t $installdir/usr/share/defaults/greetd/
     # Made by the make-*.py files next to them
     install -Dm00644 $pkgfiles/slick-{badges,caret}.ttf -t $installdir/usr/share/fonts/truetype/greetlock-branding/
     %install_license Attribution slick-greeter-2.2.13/COPYING
