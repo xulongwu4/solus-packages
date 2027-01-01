@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="font">
+  <id>com.google.googlesanscode</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>OFL-1.1</project_license>
+  <name>Google Sans Code</name>
+  <developer id="com.google">
+    <name>Google</name>
+  </developer>
+  <url type="homepage">https://github.com/googlefonts/googlesans-code</url>
+  <summary>Monospaced typeface for code from Google</summary>
+  <description>
+    <p>
+      Google Sans Code is a monospaced typeface for code editors and terminals.
+      It is a variable font, upright and italic, with weights from Light to
+      ExtraBold.
+    </p>
+  </description>
+  <provides>
+    <font>Google Sans Code Light</font>
+    <font>Google Sans Code Light Italic</font>
+    <font>Google Sans Code Regular</font>
+    <font>Google Sans Code Italic</font>
+    <font>Google Sans Code Medium</font>
+    <font>Google Sans Code Medium Italic</font>
+    <font>Google Sans Code SemiBold</font>
+    <font>Google Sans Code SemiBold Italic</font>
+    <font>Google Sans Code Bold</font>
+    <font>Google Sans Code Bold Italic</font>
+    <font>Google Sans Code ExtraBold</font>
+    <font>Google Sans Code ExtraBold Italic</font>
+  </provides>
+</component>

@@ -1,0 +1,17 @@
+name       : font-google-sans-code-ttf
+version    : '7.001'
+release    : 1
+source     :
+    - https://github.com/googlefonts/googlesans-code/releases/download/v7.001/GoogleSansCode-v7.001.zip : eebba2a438882396e8530cad6d6cb80182b0afb6e9e0ad07b7340359a53ba2e9
+homepage   : https://github.com/googlefonts/googlesans-code
+license    : OFL-1.1
+component  : desktop.font
+summary    : Monospaced typeface for code from Google
+description: |
+    Google Sans Code is a monospaced typeface for code editors and terminals. This package contains the variable fonts, upright and italic, with weights from Light (300) to ExtraBold (800).
+install    : |
+    # Rename the files, because eopkg reads paths as glob patterns and would leave out names with "[MONO,wght]".
+    install -Dm00644 "GoogleSansCode[MONO,wght].ttf" $installdir/usr/share/fonts/truetype/google-sans-code/GoogleSansCode-VF.ttf
+    install -Dm00644 "GoogleSansCode-Italic[MONO,wght].ttf" $installdir/usr/share/fonts/truetype/google-sans-code/GoogleSansCode-Italic-VF.ttf
+    install -Dm00644 $pkgfiles/google-sans-code.metainfo.xml -t $installdir/usr/share/metainfo/
+    %install_license OFL.txt
